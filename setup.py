@@ -1,7 +1,7 @@
 import pygame
 
 class GameManager:
-    def __init__(self):
+    def __init__(self, starting_lives=3):
         self.starting_lives = starting_lives
         self.lives = starting_lives
         self.state = "playing"
