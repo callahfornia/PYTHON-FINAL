@@ -2,7 +2,7 @@ import pygame
 
 speed = 5 
 GRAVITY = 0.5
-JUMP = -12
+JUMP = -14
 
 def load_characters():
     scientists = []
@@ -90,6 +90,34 @@ def stay_in_bounds(doctor, player_velocity, on_ground):
         on_ground = True 
 
     return player_velocity, on_ground 
+
+def platform_collision(doctor, platforms, player_velocity, on_ground, previous_bottom):
+
+    on_ground = False
+
+    for platform in platforms:
+
+        if doctor.colliderect(platform):
+
+            if player_velocity >= 0 and previous_bottom <= platform.top:
+
+                doctor.bottom = platform.top
+                player_velocity = 0
+                on_ground = True
+
+    return player_velocity, on_ground
+
+def wall_collision(doctor, walls):
+
+    for wall in walls:
+
+        if doctor.colliderect(wall):
+
+            if wall.x == 0:
+                doctor.left = wall.right
+
+            else:
+                doctor.right = wall.left
 
 def draw_doctor(screen, doctor, doctor_image):
 
