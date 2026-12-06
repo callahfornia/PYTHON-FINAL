@@ -15,6 +15,10 @@ pygame.display.set_caption("Doctor's Adventure")
 
 clock = pygame.time.Clock()
 
+if not setup.title_screen(screen, clock):
+    pygame.quit()
+    raise SystemExit
+
 scientists = doctorstuff.load_characters()
 
 selected_doctor = doctorstuff.choose_character(screen, clock, scientists)

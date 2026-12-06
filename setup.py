@@ -73,7 +73,37 @@ class GameManager:
         screen.blit(instruction, instruction.get_rect(center=(width // 2, height // 2 + 30)))
 
     def game_over(self, screen):
-        self._draw_message(screen, "GAME OVER", "Press R to restart or Q to quit")
+        width = screen.get_width()
+        height = screen.get_height()
+
+        screen.fill((33, 18, 25))
+
+        title_font = pygame.font.SysFont("arial", 75, bold=True)
+
+        text_font = pygame.font.SysFont("arial", 30)
+        small_font = pygame.font.SysFont("arial", 23)
+
+        pygame.draw.rect(screen, (45, 25, 33), (80, 50, width - 160, height - 100),
+                         border_radius=20)
+
+        title = title_font.render("GAME OVER", True, (255, 107, 107))
+        screen.blit(title, title.get_rect(center=(width // 2, 150)))
+
+        message = text_font.render("You lost all you lives!", True, (255, 255, 255))
+
+        screen.blit(message, message.get_rect(center=(width // 2, 230)))
+
+        description = small_font.render("You ran out of lives before escaping the hospital.", True, (225, 191, 196))
+
+        screen.blit(description, description.get_rect(center=(width // 2, 290)))
+
+        restart = text_font.render("PRESS R TO TRY AGAIN", True, (255, 107, 107))
+
+        screen.blit(restart, restart.get_rect(center=(width // 2, 400)))
+
+        quit_text = small_font.render("Press Q to quit", True, (200, 200, 200))
+
+        screen.blit(quit_text, quit_text.get_rect(center=(width // 2, 460)))
 
     def restart_game(self):
         self.lives = self.starting_lives
@@ -81,4 +111,121 @@ class GameManager:
         self.invulnerable_ms = 0
 
     def you_win(self, screen):
-        self._draw_message(screen, "YOU WIN!", "You escaped the hospital! Press R to restart or Q to quit")
+        width = screen.get_width()
+        height = screen.get_height()
+
+        screen.fill((13, 36, 32))
+
+        title_font = pygame.font.SysFont("arial", 75, bold=True)
+
+        text_font = pygame.font.SysFont("arial", 30)
+        small_font = pygame.font.SysFont("arial", 23)
+
+        pygame.draw.rect(screen, (21, 53, 41), (80, 50, width - 160, height - 100),
+                         border_radius=20)
+
+        title = title_font.render("YOU WIN!", True, (99, 230, 194))
+        screen.blit(title, title.get_rect(center=(width // 2, 150)))
+
+        message = text_font.render("You escaped the hospital!", True, (247, 215, 116))
+
+        screen.blit(message, message.get_rect(center=(width // 2, 230)))
+
+        description = small_font.render("Congratulations! You collected all antidotes and escaped.", True,
+                                        (225, 255, 255))
+
+        screen.blit(description, description.get_rect(center=(width // 2, 285)))
+
+        restart = text_font.render("PRESS R TO PLAY AGAIN", True, (99, 230, 194))
+
+        screen.blit(restart, restart.get_rect(center=(width // 2, 400)))
+
+        quit_text = small_font.render("Press Q to quit", True, (200, 200, 200))
+
+        screen.blit(quit_text, quit_text.get_rect(center=(width // 2, 460)))
+
+    
+def title_screen(screen, clock):
+
+    width = screen.get_width()
+    height = screen.get_height()
+
+    title_font = pygame.font.SysFont("arial", 55, bold=True)
+    text_font = pygame.font.SysFont("arial", 25)
+    small_font = pygame.font.SysFont("arial", 20)
+
+    waiting = True
+
+    while waiting:
+
+        screen.fill((16, 29, 45))
+
+        title = title_font.render(
+            "DOCTOR'S ADVENTURE", True, (99, 230, 194)
+        )
+
+        screen.blit(title, title.get_rect(
+            center=(width // 2, 100)
+        ))
+
+        # Instructions box
+        pygame.draw.rect(
+            screen, (28, 48, 69),
+            (width // 2 - 330, 190, 660, 270),
+            border_radius=15
+        )
+
+        instructions = [
+            "HOW TO PLAY",
+            "Use the left and right arrow keys to move.",
+            "Use the up arrow key to jump.",
+            "Avoid monsters and toxic puddles.",
+            "Collect all 3 antidotes to unlock the exit.",
+            "You have 3 lives. Escape before losing them!"
+        ]
+
+        y = 220
+
+        for line in instructions:
+            text = text_font.render(
+                line, True, (255, 255, 255)
+            )
+
+            screen.blit(text, text.get_rect(
+                center=(width // 2, y)
+            ))
+
+            y += 40
+
+        # Start message
+        start = text_font.render(
+            "PRESS ENTER TO START", True, (99, 230, 194)
+        )
+
+        screen.blit(start, start.get_rect(
+            center=(width // 2, height - 90)
+        ))
+
+        quit_text = small_font.render(
+            "Press Q to quit", True, (200, 200, 200)
+        )
+
+        screen.blit(quit_text, quit_text.get_rect(
+            center=(width // 2, height - 45)
+        ))
+
+        for event in pygame.event.get():
+
+            if event.type == pygame.QUIT:
+                return False
+
+            if event.type == pygame.KEYDOWN:
+
+                if event.key == pygame.K_RETURN:
+                    return True
+
+                elif event.key == pygame.K_q:
+                    return False
+
+        pygame.display.update()
+        clock.tick(60)
