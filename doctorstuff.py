@@ -119,7 +119,11 @@ def wall_collision(doctor, walls):
             else:
                 doctor.right = wall.left
 
-def draw_doctor(screen, doctor, doctor_image):
+def draw_doctor(screen, doctor, doctor_image, invulnerable_ms=0):
+
+    if invulnerable_ms > 0:
+        if invulnerable_ms // 150 % 2 == 0:
+            return
 
     picture = pygame.transform.scale(doctor_image, (60, 80))
     screen.blit(picture, (doctor.x, doctor.y))
