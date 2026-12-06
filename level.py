@@ -115,7 +115,7 @@ def create_level(level_number=1):
             pygame.Rect(490, 340, 20, 30),
             pygame.Rect(720, 250, 20, 30),
             pygame.Rect(490, 160, 20, 30),
-            pygame.Rect(250, 70, 20, 30)
+            pygame.Rect(190, 70, 20, 30)
         ]
 
         exit_door = pygame.Rect(220, 30, 50, 70)
@@ -217,7 +217,7 @@ def check_exit(doctor, exit_door, antidotes):
 
 
 def draw_level(screen, platforms, walls, monsters, puddles,
-               antidotes, exit_door, monster_images=None,
+               antidotes, exit_door,
                glass=None, level_number=1, total_antidotes=3):
 
     if level_number == 1:

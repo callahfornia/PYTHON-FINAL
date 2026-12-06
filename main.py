@@ -30,7 +30,6 @@ scientists = doctorstuff.load_characters()
 
 selected_doctor = doctorstuff.choose_character(screen, clock, scientists)
 
-monster_images = level.load_monsters()
 
 if selected_doctor is not None:
     doctor = pygame.Rect(40, 480, 60, 80)
@@ -60,9 +59,11 @@ if selected_doctor is not None:
                         running = False
 
                     elif event.key == pygame.K_r:
+                        was_won = game.state == "won"
                         game.restart_game()
 
-                        level_number = 1
+                        if was_won:
+                            level_number = 1
 
                         doctor = pygame.Rect(40, 480, 60, 80)
 
@@ -139,8 +140,7 @@ if selected_doctor is not None:
         level.draw_level(
             screen, platforms, walls, monsters,
             puddles, antidotes, exit_door,
-            monster_images, glass,
-            level_number, total_antidotes
+            glass, level_number, total_antidotes
         )
 
         doctorstuff.draw_doctor(screen, doctor, selected_doctor)
