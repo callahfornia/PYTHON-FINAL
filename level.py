@@ -128,17 +128,7 @@ def create_level(level_number=1):
     return platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door
 
 
-def load_monsters():
 
-    monster_images = []
-
-    for i in range(1, 7):
-
-        image = pygame.image.load("images/monster" + str(i) + ".png")
-
-        monster_images.append(image)
-
-    return monster_images
 
 
 def create_glass(level_number):
@@ -300,36 +290,24 @@ def draw_level(screen, platforms, walls, monsters, puddles,
 
         monster = monsters[i]
 
-        if monster_images is not None and len(monster_images) > 0:
+        color = colors[i % len(colors)]
 
-            image = monster_images[i % len(monster_images)]
+        pygame.draw.ellipse(screen, color, monster)
 
-            picture = pygame.transform.scale(
-                image, (monster.width, monster.height)
-            )
+        pygame.draw.circle(screen, (255, 255, 255),
+                           (monster.x + 12, monster.y + 15), 6)
 
-            screen.blit(picture, (monster.x, monster.y))
+        pygame.draw.circle(screen, (255, 255, 255),
+                           (monster.x + 30, monster.y + 15), 6)
 
-        else:
+        pygame.draw.circle(screen, (0, 0, 0),
+                           (monster.x + 12, monster.y + 15), 3)
 
-            color = colors[i % len(colors)]
+        pygame.draw.circle(screen, (0, 0, 0),
+                           (monster.x + 30, monster.y + 15), 3)
 
-            pygame.draw.ellipse(screen, color, monster)
-
-            pygame.draw.circle(screen, (255, 255, 255),
-                               (monster.x + 12, monster.y + 15), 6)
-
-            pygame.draw.circle(screen, (255, 255, 255),
-                               (monster.x + 30, monster.y + 15), 6)
-
-            pygame.draw.circle(screen, (0, 0, 0),
-                               (monster.x + 12, monster.y + 15), 3)
-
-            pygame.draw.circle(screen, (0, 0, 0),
-                               (monster.x + 30, monster.y + 15), 3)
-
-            pygame.draw.rect(screen, (80, 20, 40),
-                             (monster.x + 10, monster.y + 28, 25, 8))
+        pygame.draw.rect(screen, (80, 20, 40),
+                         (monster.x + 10, monster.y + 28, 25, 8))
 
     for antidote in antidotes:
 
