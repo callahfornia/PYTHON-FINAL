@@ -18,7 +18,7 @@ clock = pygame.time.Clock()
 level_number = 1
 final_level = 3
 
-pygame.mixer.music.load("sounds/level" + str(level_number) + ".mp3")
+pygame.mixer.music.load("sounds/selection.mp3")
 pygame.mixer.music.set_volume(0.3)
 pygame.mixer.music.play(-1)
 
@@ -32,6 +32,9 @@ selected_doctor = doctorstuff.choose_character(screen, clock, scientists)
 
 
 if selected_doctor is not None:
+    pygame.mixer.music.load("sounds/level" + str(level_number) + ".mp3")
+    pygame.mixer.music.set_volume(0.3)
+    pygame.mixer.music.play(-1)
     doctor = pygame.Rect(40, 480, 60, 80)
 
     (platforms, walls, monsters, speeds,
