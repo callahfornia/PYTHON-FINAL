@@ -7,6 +7,12 @@ import doctorstuff
 
 pygame.init()
 
+def play_music(level):
+
+    pygame.mixer.music.load("sounds/level" + str(level) + ".mp3")
+    pygame.mixer.music.set_volume(0.3)
+    pygame.mixer.music.play(-1)
+
 WIDTH = 965
 HEIGHT = 600
 
@@ -14,6 +20,10 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Doctor's Adventure")
 
 clock = pygame.time.Clock()
+
+pygame.mixer.music.load("sounds/level" + str(level) + ".mp3")
+pygame.mixer.music.set_volume(0.3)
+pygame.mixer.music.play(-1)
 
 if not setup.title_screen(screen, clock):
     pygame.quit()
@@ -24,6 +34,9 @@ scientists = doctorstuff.load_characters()
 selected_doctor = doctorstuff.choose_character(screen, clock, scientists)
 
 if selected_doctor is not None:
+    level_number = 1
+    play_music(level_number)
+
     doctor = pygame.Rect(40, 480, 60, 80)
 
     (platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door) = level.create_level()
@@ -46,6 +59,9 @@ if selected_doctor is not None:
 
                     elif event.key == pygame.K_r:
                         game.restart_game()
+
+                        level_number = 1
+                        play_music(level_number)
 
                         doctor = pygame.Rect(40, 480, 60, 80)
 
