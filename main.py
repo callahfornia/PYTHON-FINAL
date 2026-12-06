@@ -1,3 +1,4 @@
+
 import pygame
 import setup
 import level
@@ -33,22 +34,48 @@ if selected_doctor is not None:
             if event.type == pygame.QUIT:
                 running = False
 
-        keys = pygame.key.get_pressed()
+            if event.type == pygame.KEYDOWN:
+                if game.state != "playing":
 
-        doctorstuff.move_doctor(doctor, keys)
+                    if event.key == pygame.K_q:
+                        running = False
 
-        playter_velocity, on_ground = doctorstuff.jump(keys, player_velocity, on_ground)
+                    elif event.key == pygame.K_r:
+                        game.restart_game()
 
-        previous_bottom = doctor.bottom
+                        doctor = pygame.Rect(40, 480, 60, 80)
 
-        player_velocity = doctorstuff.apply_gravity(doctor, player_velocity)
+                        (platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door) = level.create_level()
 
-        player_velocity, on_ground = doctorstuff.platform_collision(doctor, platforms, player_velocity, on_ground, previous_bottom)
+                        player_velocity = 0
+                        on_ground = False
 
-        doctorstuff.wall_collision(doctor, walls)
-        level.move_monsters(monsters, speeds, left_limits, right_limits)
-        if level.check_collision(doctor, monsters, puddles):
-            game.lose_life()
+        if game.state == "playing":
+
+            keys = pygame.key.get_pressed()
+
+            doctorstuff.move_doctor(doctor, keys)
+
+            player_velocity, on_ground = doctorstuff.jump(keys, player_velocity, on_ground)
+
+            previous_bottom = doctor.bottom
+
+            player_velocity = doctorstuff.apply_gravity(doctor, player_velocity)
+
+            player_velocity, on_ground = doctorstuff.platform_collision(doctor, platforms, player_velocity, on_ground, previous_bottom)
+
+            doctorstuff.wall_collision(doctor, walls)
+
+            level.move_monsters(monsters, speeds, left_limits, right_limits)
+
+            if level.check_collision(doctor, monsters, puddles):
+                game.lose_life()
+
+            level.collect_antidotes(doctor, antidotes)
+
+            if game.state == "playing":
+                if level.check_exit(doctor, exit_door, antidotes):
+                    game.state = "won"
 
         level.draw_level(screen, platforms, walls, monsters, puddles, antidotes, exit_door)
 
@@ -57,6 +84,10 @@ if selected_doctor is not None:
 
         if game.state == "game_over":
             game.game_over(screen)
+
+        elif game.state == "won":
+            game.you_win(screen)
+
         pygame.display.update()
 
         elapsed_ms = clock.tick(60)
