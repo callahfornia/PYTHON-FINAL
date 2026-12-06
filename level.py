@@ -128,17 +128,7 @@ def create_level(level_number=1):
     return platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door
 
 
-def load_monsters():
 
-    monster_images = []
-
-    for i in range(1, 7):
-
-        image = pygame.image.load("images/monster" + str(i) + ".png")
-
-        monster_images.append(image)
-
-    return monster_images
 
 
 def create_glass(level_number):
@@ -232,52 +222,30 @@ def draw_level(screen, platforms, walls, monsters, puddles,
 
     if level_number == 1:
 
-        background = (220, 235, 240)
-        tiles = (200, 220, 225)
         platform_color = (140, 165, 180)
         room = "Emergency Room"
 
     elif level_number == 2:
 
-        background = (210, 230, 210)
-        tiles = (185, 210, 185)
         platform_color = (110, 150, 120)
         room = "Contaminated Lab"
 
     else:
 
-        background = (170, 155, 195)
-        tiles = (145, 130, 175)
         platform_color = (100, 80, 135)
         room = "Outbreak Zone"
+    
+    background = pygame.image.load("images/background" + str(level_number) + ".png")
 
-    screen.fill(background)
+    background = pygame.transform.scale(background, (800, 600))
 
-    for x in range(0, 800, 50):
-
-        pygame.draw.line(screen, tiles,
-                         (x, 0), (x, 600))
-
-    for y in range(0, 600, 50):
-
-        pygame.draw.line(screen, tiles,
-                         (0, y), (800, y))
+    screen.blit(background, (0, 0))
 
     for wall in walls:
 
         pygame.draw.rect(screen, (100, 120, 135), wall)
 
-    for x in range(100, 800, 200):
-
-        pygame.draw.rect(screen, (255, 255, 255),
-                         (x, 200, 50, 50))
-
-        pygame.draw.rect(screen, (220, 100, 120),
-                         (x + 20, 210, 10, 30))
-
-        pygame.draw.rect(screen, (220, 100, 120),
-                         (x + 10, 220, 30, 10))
-
+   
     for platform in platforms:
 
         pygame.draw.rect(screen, platform_color, platform)
@@ -322,36 +290,24 @@ def draw_level(screen, platforms, walls, monsters, puddles,
 
         monster = monsters[i]
 
-        if monster_images is not None and len(monster_images) > 0:
+        color = colors[i % len(colors)]
 
-            image = monster_images[i % len(monster_images)]
+        pygame.draw.ellipse(screen, color, monster)
 
-            picture = pygame.transform.scale(
-                image, (monster.width, monster.height)
-            )
+        pygame.draw.circle(screen, (255, 255, 255),
+                           (monster.x + 12, monster.y + 15), 6)
 
-            screen.blit(picture, (monster.x, monster.y))
+        pygame.draw.circle(screen, (255, 255, 255),
+                           (monster.x + 30, monster.y + 15), 6)
 
-        else:
+        pygame.draw.circle(screen, (0, 0, 0),
+                           (monster.x + 12, monster.y + 15), 3)
 
-            color = colors[i % len(colors)]
+        pygame.draw.circle(screen, (0, 0, 0),
+                           (monster.x + 30, monster.y + 15), 3)
 
-            pygame.draw.ellipse(screen, color, monster)
-
-            pygame.draw.circle(screen, (255, 255, 255),
-                               (monster.x + 12, monster.y + 15), 6)
-
-            pygame.draw.circle(screen, (255, 255, 255),
-                               (monster.x + 30, monster.y + 15), 6)
-
-            pygame.draw.circle(screen, (0, 0, 0),
-                               (monster.x + 12, monster.y + 15), 3)
-
-            pygame.draw.circle(screen, (0, 0, 0),
-                               (monster.x + 30, monster.y + 15), 3)
-
-            pygame.draw.rect(screen, (80, 20, 40),
-                             (monster.x + 10, monster.y + 28, 25, 8))
+        pygame.draw.rect(screen, (80, 20, 40),
+                         (monster.x + 10, monster.y + 28, 25, 8))
 
     for antidote in antidotes:
 
@@ -397,14 +353,15 @@ def draw_level(screen, platforms, walls, monsters, puddles,
 
     counter = font.render(
         "Antidotes: " + str(collected) + "/" + str(total_antidotes),
-        True, (160, 70, 120)
+        True, (255, 255, 255)
     )
+
 
     screen.blit(counter, (600, 25))
 
     title = font.render(
         "Level " + str(level_number) + ": " + room,
-        True, (50, 70, 90)
+        True, (255, 255, 255)
     )
 
     screen.blit(title, (260, 10))
