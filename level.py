@@ -154,7 +154,7 @@ def create_glass(level_number):
 
     return glass
 
-def load_monsters(monsters, speeds, left_limits, right_limits):
+def move_monsters(monsters, speeds, left_limits, right_limits):
 
     for i in range(len(monsters)):
 
