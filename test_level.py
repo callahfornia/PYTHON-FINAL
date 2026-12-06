@@ -1,6 +1,9 @@
 
 import pygame
-from level import create_level, move_monsters, check_collision, collect_antidotes, check_exit, draw_level
+import level
+import doctorstuff
+import setup
+
 
 pygame.init()
 
@@ -9,119 +12,200 @@ pygame.display.set_caption("Doctors and Monsters")
 
 clock = pygame.time.Clock()
 
-platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door = create_level()
+scientists = doctorstuff.load_characters()
 
-doctor = pygame.Rect(50, 520, 30, 40)
+selected_doctor = doctorstuff.choose_character(screen, clock, scientists)
+
+monster_images = []
+
+level_number = 1
+
+platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door = level.create_level(level_number)
+
+glass = level.create_glass(level_number)
+
+total_antidotes = len(antidotes)
+
+doctor = pygame.Rect(40, 480, 60, 80)
+
+player_velocity = 0
+on_ground = True
+
+game = setup.GameManager(3)
 
 running = True
-won = False
+
+if selected_doctor is None:
+
+    running = False
+
 
 while running:
 
-    clock.tick(60)
+    elapsed_ms = clock.tick(60)
+
+    game.update(elapsed_ms)
 
     for event in pygame.event.get():
 
         if event.type == pygame.QUIT:
+
             running = False
 
         if event.type == pygame.KEYDOWN:
 
             if event.key == pygame.K_q:
+
                 running = False
 
-            if event.key == pygame.K_r:
+            if event.key == pygame.K_1:
 
-                platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door = create_level()
+                level_number = 1
 
-                doctor.x = 50
-                doctor.y = 520
+            elif event.key == pygame.K_2:
 
-                won = False
+                level_number = 2
 
-    if won == False:
+            elif event.key == pygame.K_3:
+
+                level_number = 3
+
+            elif event.key == pygame.K_r:
+
+                 game.restart_game()
+
+
+            if event.key in [pygame.K_1, pygame.K_2,
+                             pygame.K_3, pygame.K_r]:
+
+                platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door = level.create_level(level_number)
+
+                glass = level.create_glass(level_number)
+
+                total_antidotes = len(antidotes)
+
+                doctor.x = 40
+                doctor.y = 480
+
+                player_velocity = 0
+                on_ground = True
+
+                game.restart_game()
+
+
+    if game.state == "playing":
 
         keys = pygame.key.get_pressed()
 
-        if keys[pygame.K_LEFT]:
-            doctor.x -= 4
+        doctorstuff.move_doctor(doctor, keys)
 
-        if keys[pygame.K_RIGHT]:
-            doctor.x += 4
+        doctorstuff.wall_collision(doctor, walls)
 
-        if keys[pygame.K_UP]:
-            doctor.y -= 4
+        player_velocity, on_ground = doctorstuff.jump(
+            keys, player_velocity, on_ground
+        )
 
-        if keys[pygame.K_DOWN]:
-            doctor.y += 4
+        previous_bottom = doctor.bottom
 
-        if doctor.left < 20:
-            doctor.left = 20
+        player_velocity = doctorstuff.apply_gravity(
+            doctor, player_velocity
+        )
 
-        if doctor.right > 780:
-            doctor.right = 780
+        player_velocity, on_ground = doctorstuff.platform_collision(
+            doctor, platforms, player_velocity,
+            on_ground, previous_bottom
+        )
 
-        if doctor.top < 60:
-            doctor.top = 60
+        player_velocity, on_ground = doctorstuff.stay_in_bounds(
+            doctor, player_velocity, on_ground
+        )
 
-        if doctor.bottom > 560:
-            doctor.bottom = 560
 
-        move_monsters(monsters, speeds, left_limits, right_limits)
+        level.move_monsters(
+            monsters, speeds, left_limits, right_limits
+        )
 
-        if check_collision(doctor, monsters, puddles):
 
-            print("Oh no! The doctor got hurt.")
+        if level.check_collision(doctor, monsters, puddles, glass):
 
-            doctor.x = 50
-            doctor.y = 520
+            if game.lose_life():
 
-        if collect_antidotes(doctor, antidotes):
+                print("Oh no! We lost a life.")
 
-            print("You collected an antidote!")
+                doctor.x = 40
+                doctor.y = 480
 
-            print("Antidotes left:", len(antidotes))
+                player_velocity = 0
+                on_ground = True
 
-            if len(antidotes) == 0:
-                print("The exit is unlocked!")
 
-        if check_exit(doctor, exit_door, antidotes):
+        if game.state == "playing":
 
-            print("Yay! You escaped the hospital!")
+            if level.collect_antidotes(doctor, antidotes):
 
-            won = True
+                print("Yay! We collected an antidote!")
 
-    draw_level(screen, platforms, walls, monsters, puddles, antidotes, exit_door)
+                print("Antidotes left:", len(antidotes))
 
-    pygame.draw.rect(screen, (255, 255, 255), doctor)
 
-    pygame.draw.circle(screen, (230, 190, 160),
-                       (doctor.x + 15, doctor.y + 8), 9)
+            if level.check_exit(doctor, exit_door, antidotes):
 
-    pygame.draw.rect(screen, (220, 80, 100),
-                     (doctor.x + 12, doctor.y + 20, 6, 15))
+                if level_number < 3:
 
-    pygame.draw.rect(screen, (220, 80, 100),
-                     (doctor.x + 7, doctor.y + 25, 16, 5))
+                    level_number += 1
 
-    if won == True:
+                    print("Onto the next room!")
 
-        font = pygame.font.Font(None, 60)
+                    platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door = level.create_level(level_number)
 
-        message = font.render("You escaped!", True, (160, 70, 120))
+                    glass = level.create_glass(level_number)
 
-        pygame.draw.rect(screen, (255, 230, 240),
-                         (150, 200, 500, 180))
+                    total_antidotes = len(antidotes)
 
-        screen.blit(message, (260, 240))
+                    doctor.x = 40
+                    doctor.y = 480
 
-        font = pygame.font.Font(None, 30)
+                    player_velocity = 0
+                    on_ground = True
 
-        message = font.render("Press R to restart or Q to quit",
-                              True, (80, 80, 100))
+                else:
 
-        screen.blit(message, (235, 310))
+                    game.state = "won"
 
-    pygame.display.flip()
+
+    level.draw_level(
+        screen, platforms, walls, monsters,
+        puddles, antidotes, exit_door,
+        monster_images, glass,
+        level_number, total_antidotes
+    )
+
+
+    doctorstuff.draw_doctor(screen, doctor, selected_doctor)
+
+    game.update_hearts(screen)
+
+
+    font = pygame.font.Font(None, 22)
+
+    instructions = font.render(
+        "1, 2, 3: Test Levels | R: Restart | Q: Quit",
+        True, (50, 70, 90)
+    )
+
+    screen.blit(instructions, (30, 575))
+
+
+    if game.state == "game_over":
+
+        game.game_over(screen)
+
+    elif game.state == "won":
+
+        game.you_win(screen)
+
+
+    pygame.display.update()
+
 
 pygame.quit()
