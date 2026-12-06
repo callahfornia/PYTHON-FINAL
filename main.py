@@ -7,13 +7,7 @@ import doctorstuff
 
 pygame.init()
 
-def play_music(level):
-
-    pygame.mixer.music.load("sounds/level" + str(level) + ".mp3")
-    pygame.mixer.music.set_volume(0.3)
-    pygame.mixer.music.play(-1)
-
-WIDTH = 965
+WIDTH = 800
 HEIGHT = 600
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -22,6 +16,7 @@ pygame.display.set_caption("Doctor's Adventure")
 clock = pygame.time.Clock()
 
 level_number = 1
+final_level = 3
 
 pygame.mixer.music.load("sounds/level" + str(level_number) + ".mp3")
 pygame.mixer.music.set_volume(0.3)
@@ -35,19 +30,24 @@ scientists = doctorstuff.load_characters()
 
 selected_doctor = doctorstuff.choose_character(screen, clock, scientists)
 
-if selected_doctor is not None:
-    level_number = 1
-    play_music(level_number)
+monster_images = level.load_monsters()
 
+if selected_doctor is not None:
     doctor = pygame.Rect(40, 480, 60, 80)
 
-    (platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door) = level.create_level()
+    (platforms, walls, monsters, speeds,
+     left_limits, right_limits, puddles,
+     antidotes, exit_door) = level.create_level(level_number)
+
+    glass = level.create_glass(level_number)
+    total_antidotes = len(antidotes)
 
     player_velocity = 0
     on_ground = False
     game = setup.GameManager(3)
 
     running = True
+
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -63,14 +63,21 @@ if selected_doctor is not None:
                         game.restart_game()
 
                         level_number = 1
-                        play_music(level_number)
 
                         doctor = pygame.Rect(40, 480, 60, 80)
 
-                        (platforms, walls, monsters, speeds, left_limits, right_limits, puddles, antidotes, exit_door) = level.create_level()
+                        (platforms, walls, monsters, speeds,
+                         left_limits, right_limits, puddles,
+                         antidotes, exit_door) = level.create_level(level_number)
+
+                        glass = level.create_glass(level_number)
+                        total_antidotes = len(antidotes)
 
                         player_velocity = 0
                         on_ground = False
+
+                        pygame.mixer.music.load("sounds/level" + str(level_number) + ".mp3")
+                        pygame.mixer.music.play(-1)
 
         if game.state == "playing":
 
@@ -78,30 +85,66 @@ if selected_doctor is not None:
 
             doctorstuff.move_doctor(doctor, keys)
 
-            player_velocity, on_ground = doctorstuff.jump(keys, player_velocity, on_ground)
+            player_velocity, on_ground = doctorstuff.jump(
+                keys, player_velocity, on_ground
+            )
 
             previous_bottom = doctor.bottom
 
-            player_velocity = doctorstuff.apply_gravity(doctor, player_velocity)
+            player_velocity = doctorstuff.apply_gravity(
+                doctor, player_velocity
+            )
 
-            player_velocity, on_ground = doctorstuff.platform_collision(doctor, platforms, player_velocity, on_ground, previous_bottom)
+            player_velocity, on_ground = doctorstuff.platform_collision(
+                doctor, platforms, player_velocity,
+                on_ground, previous_bottom
+            )
 
             doctorstuff.wall_collision(doctor, walls)
 
-            level.move_monsters(monsters, speeds, left_limits, right_limits)
+            level.move_monsters(
+                monsters, speeds, left_limits, right_limits
+            )
 
-            if level.check_collision(doctor, monsters, puddles):
+            if level.check_collision(doctor, monsters, puddles, glass):
                 game.lose_life()
 
             level.collect_antidotes(doctor, antidotes)
 
             if game.state == "playing":
                 if level.check_exit(doctor, exit_door, antidotes):
-                    game.state = "won"
 
-        level.draw_level(screen, platforms, walls, monsters, puddles, antidotes, exit_door)
+                    if level_number < final_level:
+
+                        level_number += 1
+
+                        doctor = pygame.Rect(40, 480, 60, 80)
+
+                        (platforms, walls, monsters, speeds,
+                         left_limits, right_limits, puddles,
+                         antidotes, exit_door) = level.create_level(level_number)
+
+                        glass = level.create_glass(level_number)
+                        total_antidotes = len(antidotes)
+
+                        player_velocity = 0
+                        on_ground = False
+
+                        pygame.mixer.music.load("sounds/level" + str(level_number) + ".mp3")
+                        pygame.mixer.music.play(-1)
+
+                    else:
+                        game.state = "won"
+
+        level.draw_level(
+            screen, platforms, walls, monsters,
+            puddles, antidotes, exit_door,
+            monster_images, glass,
+            level_number, total_antidotes
+        )
 
         doctorstuff.draw_doctor(screen, doctor, selected_doctor)
+
         game.update_hearts(screen)
 
         if game.state == "game_over":
