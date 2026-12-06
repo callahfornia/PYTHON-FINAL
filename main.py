@@ -21,7 +21,9 @@ pygame.display.set_caption("Doctor's Adventure")
 
 clock = pygame.time.Clock()
 
-pygame.mixer.music.load("sounds/level" + str(level) + ".mp3")
+level_number = 1
+
+pygame.mixer.music.load("sounds/level" + str(level_number) + ".mp3")
 pygame.mixer.music.set_volume(0.3)
 pygame.mixer.music.play(-1)
 
