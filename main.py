@@ -47,6 +47,7 @@ if selected_doctor is not None:
     player_velocity = 0
     on_ground = False
     game = setup.GameManager(3)
+    immunity_timer = 0
 
     running = True
 
@@ -110,8 +111,9 @@ if selected_doctor is not None:
                 monsters, speeds, left_limits, right_limits
             )
 
-            if level.check_collision(doctor, monsters, puddles, glass):
-                game.lose_life()
+            if immunity_timer <= 0:
+                if level.check_collision(doctor, monsters, puddles, glass):
+                    game.lose_life()
 
             level.collect_antidotes(doctor, antidotes)
 
@@ -121,6 +123,7 @@ if selected_doctor is not None:
                     if level_number < final_level:
 
                         level_number += 1
+                        immunity_timer = 3000
 
                         doctor = pygame.Rect(40, 480, 60, 80)
 
@@ -149,6 +152,14 @@ if selected_doctor is not None:
         doctorstuff.draw_doctor(screen, doctor, selected_doctor)
 
         game.update_hearts(screen)
+        if immunity_timer > 0:
+            font = pygame.font.Font(None, 26)
+
+            immunity_text = font.render(
+                f"Immunity: {immunity_timer // 1000 + 1} seconds",
+                True, (0, 130, 80)
+            )
+            screen.blit(immunity_text, (25, 65))
 
         if game.state == "game_over":
             game.game_over(screen)
@@ -160,5 +171,6 @@ if selected_doctor is not None:
 
         elapsed_ms = clock.tick(60)
         game.update(elapsed_ms)
-
+        if immunity_timer > 0:
+            immunity_timer -= elapsed_ms
 pygame.quit()
