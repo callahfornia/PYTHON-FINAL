@@ -149,7 +149,7 @@ if selected_doctor is not None:
             glass, level_number, total_antidotes
         )
 
-        doctorstuff.draw_doctor(screen, doctor, selected_doctor)
+        doctorstuff.draw_doctor(screen, doctor, selected_doctor,game.invulnerable_ms)
 
         game.update_hearts(screen)
         if immunity_timer > 0:
