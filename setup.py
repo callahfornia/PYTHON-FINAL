@@ -161,7 +161,7 @@ def title_screen(screen, clock):
         screen.fill((16, 29, 45))
 
         title = title_font.render(
-            "DOCTOR'S ADVENTURE", True, (99, 230, 194)
+            "DOCTORS VS. MONSTERS", True, (99, 230, 194)
         )
 
         screen.blit(title, title.get_rect(
