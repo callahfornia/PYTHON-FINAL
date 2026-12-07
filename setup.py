@@ -14,7 +14,7 @@ class GameManager:
         if self.state != "playing" or self.invulnerable_ms > 0:
             return False
         self.lives -= 1
-        self.invulnerable_ms = 1200  # Prevent repeated losses from one collision
+        self.invulnerable_ms = 1200
         if self.lives <= 0:
             self.lives = 0
             self.state = "game_over"
@@ -168,7 +168,6 @@ def title_screen(screen, clock):
             center=(width // 2, 100)
         ))
 
-        # Instructions box
         pygame.draw.rect(
             screen, (28, 48, 69),
             (width // 2 - 330, 190, 660, 270),
@@ -197,7 +196,6 @@ def title_screen(screen, clock):
 
             y += 40
 
-        # Start message
         start = text_font.render(
             "PRESS ENTER TO START", True, (99, 230, 194)
         )

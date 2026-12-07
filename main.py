@@ -11,7 +11,7 @@ WIDTH = 800
 HEIGHT = 600
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Doctor's Adventure")
+pygame.display.set_caption("Doctors vs. Monsters")
 
 clock = pygame.time.Clock()
 
