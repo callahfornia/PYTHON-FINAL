@@ -2,7 +2,7 @@
 
 **Year:** Seniors
 
-**Demo video link:**
+**Demo video link:** https://youtu.be/f5qcINUpozw
 
 **Challenges/Difficulties we overcame:** The initial days of working on this project were the most difficult for us. None of us knew how to navigate visual studio, github, pygame, or even where to begin with dividing work up once we understood the software. We relied on compsci friends to help us learn how to navigate the software, and once we overcame this initial hurdle, it was smooth sailing from there.
 
